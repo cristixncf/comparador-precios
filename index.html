@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DCK · Inteligencia Competitiva</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+  <!-- Libraries -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/fuse.js@7.0.0/dist/fuse.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+<body data-theme="dark">
+
+  <!-- ═══════════════════════════════ HEADER ═══════════════════════════════ -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="header-brand">
+        <div class="brand-mark">
+          <span class="brand-icon">⬡</span>
+          <div class="brand-text">
+            <span class="brand-name">DCK</span>
+            <span class="brand-sub">Intelligence</span>
+          </div>
+        </div>
+        <div class="header-tagline">Análisis Competitivo · Herramientas Industriales</div>
+      </div>
+      <div class="header-actions">
+        <button class="btn-icon" id="btnTheme" title="Cambiar tema">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+        </button>
+        <button class="btn-icon" id="btnExport" title="Exportar Excel" disabled>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        </button>
+        <button class="btn-icon" id="btnPDF" title="Exportar PDF" disabled>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ═══════════════════════════════ MAIN ═══════════════════════════════ -->
+  <main class="app-main">
+
+    <!-- ── UPLOAD ZONE ── -->
+    <section class="upload-section" id="uploadSection">
+      <div class="upload-hero">
+        <div class="upload-orbit">
+          <div class="orbit-ring ring-1"></div>
+          <div class="orbit-ring ring-2"></div>
+          <div class="orbit-ring ring-3"></div>
+          <div class="orbit-core">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 17H5a2 2 0 00-2 2"/><path d="M9 11H3"/><path d="M9 5H5a2 2 0 00-2 2v12a2 2 0 002 2h14a2 2 0 002-2v-5"/><rect x="13" y="2" width="8" height="8" rx="1"/><path d="M17 5v3m-1.5-1.5h3"/></svg>
+          </div>
+        </div>
+        <h1 class="upload-title">Inteligencia Competitiva</h1>
+        <p class="upload-desc">Carga tu archivo Excel con los productos DCK y competidores para iniciar el análisis automático de precios y similitud técnica.</p>
+
+        <div class="upload-dropzone" id="dropzone">
+          <input type="file" id="fileInput" accept=".xlsx,.xls,.csv" multiple />
+          <div class="dropzone-content">
+            <div class="dropzone-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            </div>
+            <p class="dropzone-text">Arrastra tu archivo Excel aquí</p>
+            <p class="dropzone-sub">o haz clic para seleccionar · .xlsx .xls .csv</p>
+            <button class="btn-upload" onclick="document.getElementById('fileInput').click()">Seleccionar archivo</button>
+          </div>
+        </div>
+
+        <div class="upload-format">
+          <div class="format-title">Columnas esperadas en el Excel:</div>
+          <div class="format-tags">
+            <span class="format-tag">marca</span>
+            <span class="format-tag">referencia</span>
+            <span class="format-tag">descripción</span>
+            <span class="format-tag">precio</span>
+            <span class="format-tag">url</span>
+            <span class="format-tag">categoría</span>
+            <span class="format-tag">características</span>
+          </div>
+        </div>
+
+        <button class="btn-demo" id="btnDemo">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          Cargar datos de demostración
+        </button>
+      </div>
+    </section>
+
+    <!-- ── LOADING ── -->
+    <section class="loading-section hidden" id="loadingSection">
+      <div class="loading-inner">
+        <div class="loading-spinner">
+          <div class="spinner-ring"></div>
+          <div class="spinner-dot"></div>
+        </div>
+        <div class="loading-status" id="loadingStatus">Procesando archivo...</div>
+        <div class="loading-progress">
+          <div class="progress-bar" id="progressBar"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── DASHBOARD ── -->
+    <section class="dashboard-section hidden" id="dashboardSection">
+
+      <!-- KPI Row -->
+      <div class="kpi-grid" id="kpiGrid"></div>
+
+      <!-- Filters Bar -->
+      <div class="filters-bar">
+        <div class="filter-search">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+          <input type="text" id="searchInput" placeholder="Buscar producto, referencia, marca..." />
+        </div>
+        <div class="filter-selects">
+          <select id="filterBrand">
+            <option value="">Todas las marcas</option>
+          </select>
+          <select id="filterCategory">
+            <option value="">Todas las categorías</option>
+          </select>
+          <select id="filterPosition">
+            <option value="">Posición competitiva</option>
+            <option value="cheaper">DCK más económico</option>
+            <option value="expensive">DCK más costoso</option>
+            <option value="competitive">Muy competitivo</option>
+          </select>
+          <select id="filterSimilarity">
+            <option value="">Similitud mínima</option>
+            <option value="90">≥ 90%</option>
+            <option value="75">≥ 75%</option>
+            <option value="50">≥ 50%</option>
+          </select>
+        </div>
+        <button class="btn-reset-filters" id="btnResetFilters">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 102.13-9.36L1 10"/></svg>
+          Limpiar
+        </button>
+      </div>
+
+      <!-- Tab Navigation -->
+      <nav class="tab-nav">
+        <button class="tab-btn active" data-tab="comparison">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/></svg>
+          Comparación
+        </button>
+        <button class="tab-btn" data-tab="charts">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          Gráficos
+        </button>
+        <button class="tab-btn" data-tab="insights">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+          Insights
+        </button>
+        <button class="tab-btn" data-tab="brands">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
+          Por Marca
+        </button>
+      </nav>
+
+      <!-- Tab: Comparison Table -->
+      <div class="tab-panel active" id="tab-comparison">
+        <div class="table-wrapper">
+          <table class="comparison-table" id="comparisonTable">
+            <thead>
+              <tr>
+                <th class="sortable" data-sort="ref">Referencia DCK <span class="sort-icon">↕</span></th>
+                <th class="sortable" data-sort="desc">Descripción <span class="sort-icon">↕</span></th>
+                <th class="sortable" data-sort="price">Precio DCK <span class="sort-icon">↕</span></th>
+                <th class="sortable" data-sort="cheapest">Competidor más económico <span class="sort-icon">↕</span></th>
+                <th class="sortable" data-sort="cheapestPrice">Precio más bajo <span class="sort-icon">↕</span></th>
+                <th class="sortable" data-sort="diff">Diferencia <span class="sort-icon">↕</span></th>
+                <th class="sortable" data-sort="diffPct">Δ% <span class="sort-icon">↕</span></th>
+                <th class="sortable" data-sort="similarity">Similitud <span class="sort-icon">↕</span></th>
+                <th>Competidores</th>
+                <th>Acción</th>
+              </tr>
+            </thead>
+            <tbody id="comparisonBody"></tbody>
+          </table>
+        </div>
+        <div class="table-footer">
+          <div class="table-info" id="tableInfo">— productos</div>
+          <div class="pagination" id="pagination"></div>
+        </div>
+      </div>
+
+      <!-- Tab: Charts -->
+      <div class="tab-panel hidden" id="tab-charts">
+        <div class="charts-grid">
+          <div class="chart-card chart-wide">
+            <div class="chart-header">
+              <h3>Comparación de Precios por Referencia</h3>
+              <span class="chart-badge">DCK vs Mercado</span>
+            </div>
+            <div class="chart-body">
+              <canvas id="chartPriceComparison"></canvas>
+            </div>
+          </div>
+          <div class="chart-card">
+            <div class="chart-header">
+              <h3>Posición Competitiva</h3>
+            </div>
+            <div class="chart-body">
+              <canvas id="chartPosition"></canvas>
+            </div>
+          </div>
+          <div class="chart-card">
+            <div class="chart-header">
+              <h3>Distribución de Diferencias %</h3>
+            </div>
+            <div class="chart-body">
+              <canvas id="chartDistribution"></canvas>
+            </div>
+          </div>
+          <div class="chart-card">
+            <div class="chart-header">
+              <h3>Análisis por Marca Competidora</h3>
+            </div>
+            <div class="chart-body">
+              <canvas id="chartBrandAnalysis"></canvas>
+            </div>
+          </div>
+          <div class="chart-card chart-wide">
+            <div class="chart-header">
+              <h3>Top 10 · Mayor Desviación de Precio</h3>
+            </div>
+            <div class="chart-body">
+              <canvas id="chartTopDeviation"></canvas>
+            </div>
+          </div>
+          <div class="chart-card">
+            <div class="chart-header">
+              <h3>Similitud Técnica Promedio por Categoría</h3>
+            </div>
+            <div class="chart-body">
+              <canvas id="chartSimilarityCategory"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab: Insights -->
+      <div class="tab-panel hidden" id="tab-insights">
+        <div class="insights-grid" id="insightsGrid"></div>
+      </div>
+
+      <!-- Tab: By Brand -->
+      <div class="tab-panel hidden" id="tab-brands">
+        <div class="brands-grid" id="brandsGrid"></div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- ═══════════════════════════════ MODAL ═══════════════════════════════ -->
+  <div class="modal-overlay hidden" id="modalOverlay">
+    <div class="modal-box" id="modalBox">
+      <button class="modal-close" id="modalClose">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+      <div class="modal-content" id="modalContent"></div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════ TOAST ═══════════════════════════════ -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
